@@ -20,7 +20,7 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "NGO", "@id": "https://www.medengineers.org/#organization", "name": "Young Medical Engineers", "alternateName": "YME", "url": "https://www.medengineers.org/", "logo": "https://www.medengineers.org/assets/logo-full.png", "email": "youngmedicalengineers@gmail.com", "foundingDate": "2026", "description": "A nonprofit founded and run by high school students that introduces students to medical engineering through free tutoring, keynote talks, design challenges, and hands-on demonstrations.", "sameAs": ["https://www.instagram.com/ym_engineers"], "founder": [{"@type": "Person", "name": "Adam Park"}, {"@type": "Person", "name": "Sohum Kodilkar"}]}, {"@type": "WebPage", "name": "Terms of Use · Young Medical Engineers", "description": "The terms for using the Young Medical Engineers website and taking part in its free programs.", "url": "https://www.medengineers.org/terms.html", "isPartOf": {"@type": "WebSite", "name": "Young Medical Engineers", "url": "https://www.medengineers.org/"}, "about": {"@id": "https://www.medengineers.org/#organization"}}]}</script>
 <script>/* page fade for browsers without view transitions (see style.css) */if(!window.CSSViewTransitionRule&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("pt")</script>
-<link rel="stylesheet" href="assets/style.css?v=2026-11-10a">
+<link rel="stylesheet" href="assets/style.css?v=2026-11-27a">
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
@@ -79,7 +79,7 @@
     <div class="prose prose--wide">
       <p><strong>Using this site.</strong> By using medengineers.org you agree to these terms. If you are under 18, please read them with a parent or guardian. If you do not agree, please do not use the site.</p>
 
-      <p><strong>Our programs.</strong> Our talks, build events, design challenges and tutoring are free. Places can be limited, and we may change or cancel a session; if you signed up, we will tell you. Students under 18 need a parent or guardian&rsquo;s permission to sign up, and our forms ask you to confirm it. Students under 13 should have a parent or guardian fill in the form.</p>
+      <p><strong>Our programs.</strong> Our talks, build events, design challenges and tutoring are free. Places can be limited, and we may change or cancel a session; if you signed up, we will tell you. Students under 18 need a parent&rsquo;s or guardian&rsquo;s permission to sign up, and our forms ask you to confirm it. For a student under 13, the form asks for a parent&rsquo;s or guardian&rsquo;s email instead of the student&rsquo;s, and we contact them before the student takes part.</p>
 
       <p><strong>Everyone is welcome.</strong> Our programs are open to every student. We do not discriminate on the basis of race, colour, religion, sex, gender identity, sexual orientation, national origin, ancestry, disability, or any other characteristic protected by law, in our programs, in volunteering with us, or on our board.</p>
 
@@ -101,7 +101,7 @@
 
       <p><strong>Contact.</strong> Questions about these terms go to <a href="mailto:youngmedicalengineers@gmail.com">youngmedicalengineers@gmail.com</a>.</p>
 
-      <p class="footnote">Last updated 5 November 2026.</p>
+      <p class="footnote">Last updated 27 November 2026.</p>
     </div>
   </div>
 </section>
@@ -218,10 +218,12 @@
     });
   }
 
-  /* -- forms: saved for the admins, or emailed; status shown inline ----- */
-  /* Where the site runs with its database (Cloudflare), a form is saved there, only the admins can
-     read it on /admin, and the email through FormSubmit is just a short notice. Without a database
-     (GitHub Pages, or before one is connected) the whole form is emailed, as before. */
+  /* -- forms: saved for the admins; status shown inline ----------------- */
+  /* A form is saved in the website's database, where only the admins can read it on /admin. The
+     email sent to the YME inbox through FormSubmit is only a notice that something is waiting: it
+     never holds what was typed. If saving fails, nothing is sent anywhere and the form asks the
+     visitor to email us instead. Without this script the browser posts the form to the same address
+     (method="post", so nothing typed ends up in a web address). */
   function post(url, body) {
     return fetch(url, {
       method: "POST",
@@ -236,6 +238,25 @@
     var h = Array.prototype.map.call(b, function (x) { return (x + 256).toString(16).slice(1); }).join("");
     return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
   }
+
+  /* -- under 13: the email asked for is a parent's or guardian's -------- */
+  /* A form with an age question ([data-age] radios) swaps the wording of anything marked
+     data-under13: the email's label and hint, and the permission box's words and value. */
+  document.querySelectorAll("form").forEach(function (form) {
+    var radios = form.querySelectorAll("input[data-age]");
+    if (!radios.length) return;
+    var swaps = form.querySelectorAll("[data-under13]");
+    var read = function (el) { return el.tagName === "INPUT" ? (el.type === "checkbox" ? el.value : el.placeholder) : el.textContent; };
+    var write = function (el, v) { if (el.tagName !== "INPUT") el.textContent = v; else if (el.type === "checkbox") el.value = v; else el.placeholder = v; };
+    swaps.forEach(function (el) { el.setAttribute("data-over13", read(el)); });
+    var update = function () {
+      var young = Boolean(form.querySelector('input[data-age="under13"]:checked'));
+      swaps.forEach(function (el) { write(el, el.getAttribute(young ? "data-under13" : "data-over13")); });
+    };
+    radios.forEach(function (r) { r.addEventListener("change", update); });
+    update();
+  });
+
   document.querySelectorAll("form.js-form").forEach(function (f) {
     var btn = f.querySelector('button[type="submit"]');
     var err = f.querySelector(".form-err");
@@ -252,18 +273,16 @@
       if (err) err.classList.remove("show");
 
       var fields = {};
-      new FormData(f).forEach(function (v, k) { fields[k] = v; });
+      new FormData(f).forEach(function (v, k) { if (k.charAt(0) !== "_") fields[k] = v; });
       var kind = f.dataset.subject || "Form submission";
       f.dataset.sid = f.dataset.sid || newId(); /* the same id on a retry, so it is saved once */
 
-      var saved = f.dataset.form ? post("api/forms", { id: f.dataset.sid, form: f.dataset.form, fields: fields }) : Promise.resolve(false);
-      saved.then(function (ok) {
-        var mail = ok
-          ? { _subject: "YME website: " + kind, Notice: "A new " + kind.toLowerCase() + " is waiting on the admin page.", Open: location.origin + "/admin" }
-          : Object.assign({ _subject: "YME website: " + kind, _template: "table" }, fields);
-        return post("https://formsubmit.co/ajax/youngmedicalengineers@gmail.com", mail).then(function (sent) { return ok || sent; });
-      }).then(function (delivered) {
-        if (!delivered) throw new Error("send failed");
+      post("api/forms", { id: f.dataset.sid, form: f.dataset.form, fields: fields }).then(function (saved) {
+        if (!saved) throw new Error("not saved");
+        /* the notice holds no answers; if it fails, the form is still safely saved */
+        post("https://formsubmit.co/ajax/youngmedicalengineers@gmail.com", {
+          _subject: "YME website: " + kind, Notice: "A new " + kind.toLowerCase() + " is waiting on the admin page.", Open: location.origin + "/admin"
+        });
         var wrap = f.closest(".form-card") || f.parentElement;
         wrap.classList.add("sent");
         var done = wrap.querySelector(".form-done");

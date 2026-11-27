@@ -40,11 +40,16 @@ test('articles and updates are checked and tidied', () => {
   const u = validPost(update());
   assert.deepEqual(u.data.body, ['First paragraph.', 'Second paragraph.']);
   assert.deepEqual(u.data.links, [{ text: 'Read More', href: 'https://example.org/x' }], 'an empty button is left out');
-  assert.equal(validPost(update({ image: 'assets/updates/visit.jpg' })).data.image, 'assets/updates/visit.jpg');
+  assert.equal(validPost(update({ image: 'assets/updates/visit.jpg', alt: 'Students at a workbench' })).data.image, 'assets/updates/visit.jpg');
+  const uploaded = 'api/images/0b5e8f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b';
+  assert.equal(validPost(article({ image: uploaded, alt: 'A bandage with sensors' })).data.alt, 'A bandage with sensors');
+  assert.equal(validPost(article({ alt: 'left over' })).data.alt, '', 'no picture, no description kept');
   for (const bad of [
     article({ url: 'http://insecure.example' }), article({ url: 'javascript:alert(1)' }), article({ title: '' }), article({ date: '2026-02-30' }),
     article({ kind: 'blog' }), update({ body: '   ' }), update({ links: [{ text: 'Go', href: '' }] }), update({ image: 'javascript:alert(1)' }),
-    update({ links: [{ text: 'x', href: '//evil.example' }] })
+    update({ links: [{ text: 'x', href: '//evil.example' }] }),
+    article({ image: 'https://www.caltech.edu/x.jpg', alt: 'x' }), update({ image: 'https://example.org/photo.jpg', alt: 'x' }),
+    article({ image: uploaded }), update({ image: 'assets/updates/visit.jpg' }), article({ image: 'assets/../_headers', alt: 'x' })
   ]) assert.equal(validPost(bad), null, JSON.stringify(bad));
 });
 

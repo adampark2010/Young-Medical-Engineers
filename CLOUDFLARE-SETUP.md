@@ -155,6 +155,7 @@ Once these secrets are set, the admin page only opens through Access, so it no l
 1. **Rate limiting:** open the domain's **Security → WAF → Rate limiting rules → Create rule**. Name it `Forms and admin`. Match requests where **URI Path** starts with `/api/`, **or** URI Path starts with `/admin`. Count by IP address, allow **20 requests per 10 seconds**, and **Block** for 10 seconds. This stops anyone flooding the forms or hammering the admin sign-in.
 2. **Bots:** under **Security → Bots**, turn on **Bot Fight Mode**.
 3. **GitHub:** make sure everyone who can change the repository has two-factor authentication on (GitHub **Settings → Password and authentication**). Whoever can push to `main` can change the website.
+4. **No analytics script:** the privacy policy says the site adds no analytics. Cloudflare can insert its Web Analytics script into every page by itself, so make sure it's off: open **Analytics & Logs → Web Analytics**, find medengineers.org, and choose **Disable** (or turn off **Automatic setup**). Cloudflare's own traffic totals still work without it.
 
 ## Day to day
 

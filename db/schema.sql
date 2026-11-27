@@ -32,8 +32,14 @@ CREATE TABLE IF NOT EXISTS signups (
   note VARCHAR(500) NOT NULL DEFAULT '',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
--- one sign-up per email for each session (and one for the "tell me" list)
-CREATE UNIQUE INDEX IF NOT EXISTS signups_once ON signups (COALESCE(session_id::text, 'notify'), lower(email));
+-- added later: under_13 means the email is a parent's or guardian's; permission is the box ticked on a
+-- session sign-up (18 or older, or a parent or guardian agreed)
+ALTER TABLE signups ADD COLUMN IF NOT EXISTS under_13 BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE signups ADD COLUMN IF NOT EXISTS permission BOOLEAN NOT NULL DEFAULT FALSE;
+-- one sign-up per person and email for each session (and for the "tell me" list); the name is part of it
+-- so a parent can sign up two children with the same email
+DROP INDEX IF EXISTS signups_once;
+CREATE UNIQUE INDEX IF NOT EXISTS signups_once_per_name ON signups (COALESCE(session_id::text, 'notify'), lower(email), lower(name));
 
 -- Tutoring requests, volunteer applications and messages from the website's forms (lib/forms.js).
 -- fields keeps each answer with its question, in the form's order: [["Email", "..."], ...].

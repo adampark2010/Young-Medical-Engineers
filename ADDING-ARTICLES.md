@@ -15,8 +15,14 @@ since it has no database).
 To add a picture, click **Upload a Picture** (or **Upload a Photo**) under the
 picture field and choose a JPEG, PNG, WebP or GIF. The admin page shrinks large
 photos before uploading, fills in the field, and shows a small preview; the picture
-is kept once you add or save the entry. You can also paste a link (`https://...`)
-or a file already in the site, such as `assets/updates/photo.jpg`.
+is kept once you add or save the entry. Every picture also needs **What the
+Picture Shows**, a short description for people who can't see it.
+
+Only use pictures you have the right to use: your own photos, or ones you have
+permission for in writing (with permission from everyone recognisable in them, and
+a parent's for anyone under 18). A credit line is not permission. Pictures must be
+stored on this site, uploaded or in `assets/`; links to pictures on other sites
+are refused, and the pages would not show them.
 
 The rest of this file explains the two files, for editing them by hand.
 
@@ -78,50 +84,29 @@ so it is worth adding a few each month rather than letting it go stale.
       "note": "One sentence in your own words on why it is worth reading."
     }
 
-Add `"image"` and `"credit"` to give it a thumbnail (see below). An entry
-without them is a text card, which is how the articles list currently runs,
-because the sources it links to publish no images.
+Add `"image"`, `"alt"` and `"credit"` to give it a picture (see below). An entry
+without them is a text card.
 
 Nothing else to change. The page reads the file on load.
 
 ## Images
 
-A card shows a thumbnail if you add `"image"`, and a credit line under it if
-you add `"credit"`:
+A card shows a picture if you add `"image"`, a description for people who can't
+see it in `"alt"` (required whenever there is a picture), and a credit line under
+it if you add `"credit"`:
 
       "image": "assets/news/smart-bandage.jpg",
+      "alt": "A flexible bandage with tiny sensors on a forearm",
       "credit": "Photo: NIH"
 
-`image` can be a file you put in `public/assets/news/`, or a full URL.
-Prefer the local copy: a linked image breaks the day the source reorganises.
+`image` must be a file stored on this site: one uploaded on the admin page, or a
+file you put in `public/assets/news/`. Links to pictures on other sites are not
+allowed. The pages won't show them, and the site's security settings block
+them. Loading another site's picture also tells that site who is visiting us.
 
-Some sites publish a bigger file than the one on the page. NIH, for instance,
-serves a 344px version in the article but keeps the 1920px original one path
-up, with the `/styles/<name>/public/` segment removed. Worth checking before
-settling for a small one.
+Only use pictures you have the right to use. A credit line is not permission:
+a photo credited "Credit: Caltech" or to a named photographer belongs to them.
+Work made by US federal agencies (NIH, NSF, NASA, FDA) is usually public domain,
+but check each one, because those sites also publish photos taken by universities
+and other people. When in doubt, leave the picture out; a text card is fine.
 
-The site cannot fetch these by itself. When you paste a link into Slack or
-iMessage and a picture appears, that app's *server* fetched the page and read
-its `og:image` tag. This site is static files on GitHub Pages, so there is no
-server of ours to do that, and browser JavaScript is not allowed to read
-another site's HTML. So the image has to be named in `news.json`.
-
-Not every article has one to take. The four NIBIB items seeded here publish
-no `og:image` at all, which is why they are text only.
-
-Pick images you are allowed to use. Work by US federal agencies (NIH, NSF,
-NASA, FDA) is public domain, so those are the safe default. Universities and
-companies are not: a Caltech photo credited "Credit: Caltech" is Caltech's
-property. Using one as a credited thumbnail that links back to their article
-is ordinary practice and low risk, but it is a judgement call rather than a
-right, so credit it properly and drop it if ever asked.
-
-Downloading a copy into `public/assets/news/` is better than linking to the
-original, which breaks when they move it.
-
-When a government page is summarising someone else's research, the original
-institution's page is usually the better link: it is the primary source and it
-normally has the pictures.
-
-**Write your own note.** Linking to someone's article with their headline and
-a credit is normal and fine. Copying their summary paragraph is not.

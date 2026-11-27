@@ -86,24 +86,17 @@
         return r.json().then(function (d) { return d && d.closed ? "closed" : false; }, function () { return false; });
       }).catch(function () { return false; });
     }
-    /* emailed to the YME inbox, like the other forms on the site. Once it is saved for the admins
-       (saved is true) the email is only a notice, so the details stay on /admin. */
-    function email(entry, saved) {
-      if (entry._honey) return Promise.resolve(true);
-      var data = saved === true ? {
-        Notice: "A new " + (session ? "session sign-up" : "Get Notified sign-up") + " is waiting on the admin page.",
-        Open: location.origin + "/admin#signups",
-        _subject: "YME website: " + (session ? "Session sign-up" : "Tell me when new sessions open")
-      } : {
-        Name: entry.name, Email: entry.email, Grade: entry.grade || "Not given", Note: entry.note || "None",
-        Session: session ? session.title + " (" + S.when(session) + ")" : "Tell me when new sessions open",
-        _subject: "YME website: " + (session ? "Session sign-up" : "Tell me when new sessions open"),
-        _template: "table", _replyto: entry.email
-      };
-      if (session && saved !== true) data.Permission = entry.permission ? "Yes: 18 or older, or a parent or guardian has given permission" : "No";
+    /* Once the sign-up is saved for the admins, a notice goes to the YME inbox through FormSubmit. It
+       holds no names or emails: the details stay on /admin. Nothing is emailed if saving failed. */
+    function notice() {
       return fetch("https://formsubmit.co/ajax/" + INBOX, {
-        method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(data)
-      }).then(function (r) { return r.ok; }).catch(function () { return false; });
+        method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          Notice: "A new " + (session ? "session sign-up" : "Get Notified sign-up") + " is waiting on the admin page.",
+          Open: location.origin + "/admin#signups",
+          _subject: "YME website: " + (session ? "Session sign-up" : "Tell me when new sessions open")
+        })
+      }).catch(function () {});
     }
     function problem(closed) {
       err.textContent = "";
@@ -140,11 +133,11 @@
       var entry = {
         id: pendingId, session: session ? session.id : null, name: $("su-name").value.trim(), email: $("su-email").value.trim(),
         grade: $("su-grade").value, note: $("su-note").value.trim(), permission: !!session && $("su-permission").checked,
-        _honey: $("su-hp").value
+        under13: Boolean(form.querySelector('input[data-age="under13"]:checked')), _honey: $("su-hp").value
       };
       save(entry).then(function (saved) {
-        if (saved === "closed") return "closed";
-        return email(entry, saved).then(function (sent) { return saved || sent; });
+        if (saved === true && !entry._honey) notice();
+        return saved;
       }).then(function (outcome) {
         if (outcome === true) {
           remember({ name: entry.name.split(/\s+/)[0].slice(0, 40), session: session });

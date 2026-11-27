@@ -20,7 +20,7 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "NGO", "@id": "https://www.medengineers.org/#organization", "name": "Young Medical Engineers", "alternateName": "YME", "url": "https://www.medengineers.org/", "logo": "https://www.medengineers.org/assets/logo-full.png", "email": "youngmedicalengineers@gmail.com", "foundingDate": "2026", "description": "A nonprofit founded and run by high school students that introduces students to medical engineering through free tutoring, keynote talks, design challenges, and hands-on demonstrations.", "sameAs": ["https://www.instagram.com/ym_engineers"], "founder": [{"@type": "Person", "name": "Adam Park"}, {"@type": "Person", "name": "Sohum Kodilkar"}]}, {"@type": "WebPage", "name": "Privacy · Young Medical Engineers", "description": "What information Young Medical Engineers collects through its website and forms, how it is used, and how to have it removed.", "url": "https://www.medengineers.org/privacy.html", "isPartOf": {"@type": "WebSite", "name": "Young Medical Engineers", "url": "https://www.medengineers.org/"}, "about": {"@id": "https://www.medengineers.org/#organization"}}]}</script>
 <script>/* page fade for browsers without view transitions (see style.css) */if(!window.CSSViewTransitionRule&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("pt")</script>
-<link rel="stylesheet" href="assets/style.css?v=2026-11-10a">
+<link rel="stylesheet" href="assets/style.css?v=2026-11-27a">
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
@@ -79,29 +79,37 @@
     <div class="prose prose--wide">
       <p><strong>Who we are.</strong> Young Medical Engineers (&ldquo;YME&rdquo;, &ldquo;we&rdquo;) is a nonprofit run by high school students. This policy covers medengineers.org and the forms on it. Questions go to <a href="mailto:youngmedicalengineers@gmail.com">youngmedicalengineers@gmail.com</a>.</p>
 
-      <p><strong>What we collect.</strong> Only what you type into a form. A tutoring request asks for a student name, email, grade level, subject and goals. A volunteer application asks for a name, email, institution or program, availability, how you would like to help and the subjects you can help with. A message asks for a name, email, topic and the message. A session sign-up, or a request to hear about new sessions, asks for a name, email, and an optional grade and note. Tutoring requests and sign-ups also record that you confirmed you are 18 or older or have a parent or guardian&rsquo;s permission. Please do not send medical, financial or other sensitive details.</p>
+      <p><strong>What we collect.</strong> Only what you type into a form. A tutoring request asks for the student&rsquo;s name, age group (13 or older, or under 13), an email address, grade level, subject and goals. A volunteer application asks for a name, email, institution or program, availability, how you would like to help and the subjects you can help with. A message asks for a name, email, topic and the message. A session sign-up, or a request to hear about new sessions, asks for a name, age group, email, and an optional grade and note. Tutoring requests and session sign-ups also record that you ticked the box confirming you are 18 or older or have a parent&rsquo;s or guardian&rsquo;s permission. Please do not send medical, financial or other sensitive details.</p>
 
-      <p><strong>What we do not collect.</strong> This site uses no analytics, no advertising and no cookies. After you sign up for a session, your first name and the session are kept in your browser&rsquo;s session storage so the confirmation page can greet you; they stay on your device and are cleared when you close the tab.</p>
+      <p><strong>Students under 13.</strong> If the student is under 13, our forms ask for a parent&rsquo;s or guardian&rsquo;s email instead of the student&rsquo;s own, and we contact that parent or guardian before any tutoring starts or before the student takes part in a session. We do not ask children under 13 for their own email address. A parent or guardian can contact us at any time to see or delete what we hold about their child.</p>
 
-      <p><strong>What every website receives.</strong> Like any website, our web host (currently GitHub Pages; Cloudflare once we move there) receives basic technical information when your browser loads a page, such as your IP address and browser type, and may keep it briefly in server logs for security, under its own privacy statement. We do not use those logs to identify anyone.</p>
+      <p><strong>Cookies and analytics.</strong> We do not add analytics, advertising or tracking scripts to this site, and we set no cookies of our own. Cloudflare, which hosts the site, may set a short-lived security cookie to tell people apart from automated attacks; it is not used to follow you. After you sign up for a session, your first name and the session are kept in your browser&rsquo;s session storage so the confirmation page can greet you; they stay on your device and are cleared when you close the tab.</p>
 
-      <p><strong>Content from other sites.</strong> A few pictures on our Articles page load from their news sources, such as the National Institutes of Health, the University of Southern California and Caltech, so those sites receive the same basic information. Links to Instagram, PayPal and news stories lead to sites with their own privacy policies.</p>
+      <p><strong>Where your information goes.</strong> When you send a form, it is saved in our database, which only board members can read, by signing in to our admin page. Nothing you typed is emailed. Our inbox only gets a short notice that something new is waiting, with no names, emails or answers in it; your browser sends that notice through FormSubmit. If saving fails, nothing is sent anywhere, and the form asks you to email us instead. When we reply to you, the conversation is in our Gmail account. A board member may download a session&rsquo;s sign-up list to run that event.</p>
 
-      <p><strong>How it reaches us.</strong> Forms and sign-ups are saved in a private database that only board members can read, through our signed-in admin page, and our email gets only a short notice with no personal details, sent through a third-party service, FormSubmit. If the database is unavailable, the form is emailed to us in full through FormSubmit, which is subject to its own privacy terms. Either way, only the board members who arrange tutoring, volunteers and events see it.</p>
+      <p><strong>Services we use.</strong> We do not sell, rent or trade personal information, and we do not send marketing. We share it only with the services that run the site for us, each under its own privacy policy:</p>
+      <ul>
+        <li><strong>Cloudflare</strong> hosts the website and protects it from attacks. Like any web host, it receives your IP address and browser details when you load a page, and keeps them briefly in its logs, along with overall visit counts.</li>
+        <li><strong>Neon</strong> runs the database where forms and sign-ups are stored.</li>
+        <li><strong>FormSubmit</strong> delivers the short notice email. Because your browser sends it, FormSubmit receives your IP address and browser details, but not what you typed.</li>
+        <li><strong>Google</strong> (Gmail) holds our email, including the notices and any replies between us.</li>
+        <li><strong>PayPal</strong> handles donations, on its own site.</li>
+      </ul>
+      <p>We would also share information if the law required it.</p>
 
-      <p><strong>What we use it for.</strong> Matching students with tutors, following up on volunteer applications, scheduling talks and demonstrations, replying to messages, sending details of sessions you signed up for and, if you asked, telling you when new sessions open. We do not sell, rent or share personal information, and we do not send marketing.</p>
+      <p><strong>What we use it for.</strong> Matching students with tutors, following up on volunteer applications, scheduling talks and demonstrations, replying to messages, sending details of sessions you signed up for and, if you asked, telling you when new sessions open.</p>
 
-      <p><strong>Students under 13.</strong> Some of our students are under 13. If you are under 13, please ask a parent or guardian to fill in the form or email us for you. A parent or guardian can contact us at any time to see or delete what we hold about their child.</p>
+      <p><strong>Other sites.</strong> Every picture and font on this site is stored on it, so loading a page does not contact other sites. Links to Instagram, PayPal and news stories take you to sites with their own privacy policies.</p>
 
       <p><strong>Keeping, correcting and deleting it.</strong> We keep requests and sign-ups only as long as we need them to run the program and answer you. Email <a href="mailto:youngmedicalengineers@gmail.com">youngmedicalengineers@gmail.com</a> to see, correct or delete what we hold about you, and we will confirm when it is done.</p>
 
-      <p><strong>Keeping it safe.</strong> Only board members can open the email account and database that hold your information, the admin page has its own sign-in, every page is sent over HTTPS, and we do not copy your information anywhere else. No system is perfectly secure, so we collect as little as we can.</p>
+      <p><strong>Keeping it safe.</strong> Only board members can open our email account and the admin page, which has its own sign-in. Every page is sent over HTTPS. No system is perfectly secure, so we collect as little as we can.</p>
 
       <p><strong>Donations.</strong> Donations are handled by PayPal on PayPal&rsquo;s own site. We never see or store card or bank details. Our <a href="donation-policy.html">Donation Policy</a> explains what PayPal shares with us.</p>
 
       <p><strong>Changes and contact.</strong> If this page changes we will update the date below. Questions about any of it go to <a href="mailto:youngmedicalengineers@gmail.com">youngmedicalengineers@gmail.com</a>.</p>
 
-      <p class="footnote">Last updated 5 November 2026.</p>
+      <p class="footnote">Last updated 27 November 2026.</p>
     </div>
   </div>
 </section>
@@ -218,10 +226,12 @@
     });
   }
 
-  /* -- forms: saved for the admins, or emailed; status shown inline ----- */
-  /* Where the site runs with its database (Cloudflare), a form is saved there, only the admins can
-     read it on /admin, and the email through FormSubmit is just a short notice. Without a database
-     (GitHub Pages, or before one is connected) the whole form is emailed, as before. */
+  /* -- forms: saved for the admins; status shown inline ----------------- */
+  /* A form is saved in the website's database, where only the admins can read it on /admin. The
+     email sent to the YME inbox through FormSubmit is only a notice that something is waiting: it
+     never holds what was typed. If saving fails, nothing is sent anywhere and the form asks the
+     visitor to email us instead. Without this script the browser posts the form to the same address
+     (method="post", so nothing typed ends up in a web address). */
   function post(url, body) {
     return fetch(url, {
       method: "POST",
@@ -236,6 +246,25 @@
     var h = Array.prototype.map.call(b, function (x) { return (x + 256).toString(16).slice(1); }).join("");
     return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
   }
+
+  /* -- under 13: the email asked for is a parent's or guardian's -------- */
+  /* A form with an age question ([data-age] radios) swaps the wording of anything marked
+     data-under13: the email's label and hint, and the permission box's words and value. */
+  document.querySelectorAll("form").forEach(function (form) {
+    var radios = form.querySelectorAll("input[data-age]");
+    if (!radios.length) return;
+    var swaps = form.querySelectorAll("[data-under13]");
+    var read = function (el) { return el.tagName === "INPUT" ? (el.type === "checkbox" ? el.value : el.placeholder) : el.textContent; };
+    var write = function (el, v) { if (el.tagName !== "INPUT") el.textContent = v; else if (el.type === "checkbox") el.value = v; else el.placeholder = v; };
+    swaps.forEach(function (el) { el.setAttribute("data-over13", read(el)); });
+    var update = function () {
+      var young = Boolean(form.querySelector('input[data-age="under13"]:checked'));
+      swaps.forEach(function (el) { write(el, el.getAttribute(young ? "data-under13" : "data-over13")); });
+    };
+    radios.forEach(function (r) { r.addEventListener("change", update); });
+    update();
+  });
+
   document.querySelectorAll("form.js-form").forEach(function (f) {
     var btn = f.querySelector('button[type="submit"]');
     var err = f.querySelector(".form-err");
@@ -252,18 +281,16 @@
       if (err) err.classList.remove("show");
 
       var fields = {};
-      new FormData(f).forEach(function (v, k) { fields[k] = v; });
+      new FormData(f).forEach(function (v, k) { if (k.charAt(0) !== "_") fields[k] = v; });
       var kind = f.dataset.subject || "Form submission";
       f.dataset.sid = f.dataset.sid || newId(); /* the same id on a retry, so it is saved once */
 
-      var saved = f.dataset.form ? post("api/forms", { id: f.dataset.sid, form: f.dataset.form, fields: fields }) : Promise.resolve(false);
-      saved.then(function (ok) {
-        var mail = ok
-          ? { _subject: "YME website: " + kind, Notice: "A new " + kind.toLowerCase() + " is waiting on the admin page.", Open: location.origin + "/admin" }
-          : Object.assign({ _subject: "YME website: " + kind, _template: "table" }, fields);
-        return post("https://formsubmit.co/ajax/youngmedicalengineers@gmail.com", mail).then(function (sent) { return ok || sent; });
-      }).then(function (delivered) {
-        if (!delivered) throw new Error("send failed");
+      post("api/forms", { id: f.dataset.sid, form: f.dataset.form, fields: fields }).then(function (saved) {
+        if (!saved) throw new Error("not saved");
+        /* the notice holds no answers; if it fails, the form is still safely saved */
+        post("https://formsubmit.co/ajax/youngmedicalengineers@gmail.com", {
+          _subject: "YME website: " + kind, Notice: "A new " + kind.toLowerCase() + " is waiting on the admin page.", Open: location.origin + "/admin"
+        });
         var wrap = f.closest(".form-card") || f.parentElement;
         wrap.classList.add("sent");
         var done = wrap.querySelector(".form-done");

@@ -287,9 +287,11 @@
       var copyBtn = el("button", "btn btn--secondary btn--small", "Copy Emails");
       copyBtn.type = "button";
       copyBtn.addEventListener("click", function () {
-        var emails = group.people.map(function (g) { return g.email; }).join(", ");
+        var emails = group.people.map(function (g) { return g.email.toLowerCase(); })
+          .filter(function (e, i, all) { return all.indexOf(e) === i; }).join(", "); /* a parent signing up two children is listed once */
         copy(emails).then(function (ok) {
-          $("g-status").textContent = ok ? "Copied " + group.people.length + (group.people.length === 1 ? " email address" : " email addresses") + " for “" + group.title + "”." : "Couldn't copy. The addresses: " + emails;
+          var n = emails.split(", ").length;
+          $("g-status").textContent = ok ? "Copied " + n + (n === 1 ? " email address" : " email addresses") + " for “" + group.title + "”." : "Couldn't copy. The addresses: " + emails;
         });
       });
       head.appendChild(copyBtn);
@@ -297,7 +299,7 @@
       var ul = el("ul", "admin-list");
       group.people.forEach(function (g) {
         ul.appendChild(signupPicker.row(g.id, g.name, [
-          { text: g.email + (g.grade ? " · " + (g.grade === "Other" ? "Other grade" : g.grade + " grade") : "") },
+          { text: (g.under_13 ? "Under 13 · parent or guardian: " : "") + g.email + (g.grade ? " · " + (g.grade === "Other" ? "Other grade" : g.grade + " grade") : "") },
           g.note ? { text: g.note, cls: "admin-item__note" } : null,
           { text: signedUpAt(g.created_at), cls: "admin-item__who" }
         ], canDelete));
@@ -378,10 +380,10 @@
       if (/^[=+\-@\t\r]/.test(v)) v = "'" + v;
       return '"' + v.replace(/"/g, '""') + '"';
     };
-    var rows = [["Session", "Session date", "Session time", "Name", "Email", "Grade", "Note", "Signed up"]];
+    var rows = [["Session", "Session date", "Session time", "Name", "Email", "Under 13 (email is a parent's)", "Grade", "Note", "Signed up"]];
     groups().forEach(function (group) {
       group.people.forEach(function (g) {
-        rows.push([group.title, group.date, group.start, g.name, g.email, g.grade, g.note, g.created_at]);
+        rows.push([group.title, group.date, group.start, g.name, g.email, g.under_13 ? "Yes" : "No", g.grade, g.note, g.created_at]);
       });
     });
     return "﻿" + rows.map(function (r) { return r.map(cell).join(","); }).join("\r\n") + "\r\n";
@@ -590,13 +592,13 @@
     addTitle: "Add to In the News", file: "/news.json",
     read: function () {
       return { kind: $("n-kind").value, title: value("n-title"), source: value("n-source"), date: $("n-date").value,
-        url: value("n-url"), note: value("n-note"), image: value("n-image"), credit: value("n-credit") };
+        url: value("n-url"), note: value("n-note"), image: value("n-image"), alt: value("n-alt"), credit: value("n-credit") };
     },
     fill: function (post) {
       var d = post.data;
       $("n-kind").value = post.kind; $("n-title").value = d.title || ""; $("n-source").value = d.source || "";
       $("n-date").value = d.date || ""; $("n-url").value = d.url || ""; $("n-note").value = d.note || "";
-      $("n-image").value = d.image || ""; $("n-credit").value = d.credit || "";
+      $("n-image").value = d.image || ""; $("n-alt").value = d.alt || ""; $("n-credit").value = d.credit || "";
     },
     lines: function (post) {
       return [{ text: (post.kind === "podcast" ? "Podcast" : "Article") + " · " + post.data.source + " · " + when(post.data.date) },
@@ -608,7 +610,7 @@
     },
     fromFile: function (x) {
       var i = x.item;
-      return { kind: x.kind, title: i.title, source: i.source, date: i.date, url: i.url, note: i.note || "", image: i.image || "", credit: i.credit || "" };
+      return { kind: x.kind, title: i.title, source: i.source, date: i.date, url: i.url, note: i.note || "", image: i.image || "", alt: i.alt || "", credit: i.credit || "" };
     }
   });
   var updates = postEditor({

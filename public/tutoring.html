@@ -20,7 +20,7 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "NGO", "@id": "https://www.medengineers.org/#organization", "name": "Young Medical Engineers", "alternateName": "YME", "url": "https://www.medengineers.org/tutoring.html", "logo": "https://www.medengineers.org/assets/logo-full.png", "email": "youngmedicalengineers@gmail.com", "foundingDate": "2026", "description": "A nonprofit founded and run by high school students that introduces students to medical engineering through free tutoring, keynote talks, design challenges, and hands-on demonstrations.", "sameAs": ["https://www.instagram.com/ym_engineers"], "founder": [{"@type": "Person", "name": "Adam Park"}, {"@type": "Person", "name": "Sohum Kodilkar"}]}, {"@type": "WebPage", "name": "Request a Free Tutor · Young Medical Engineers", "description": "Request a free one-on-one online tutor in biology, chemistry, physics, math or anatomy, from middle school through AP.", "url": "https://www.medengineers.org/tutoring.html", "isPartOf": {"@type": "WebSite", "name": "Young Medical Engineers", "url": "https://www.medengineers.org/tutoring.html"}, "about": {"@id": "https://www.medengineers.org/#organization"}}]}</script>
 <script>/* page fade for browsers without view transitions (see style.css) */if(!window.CSSViewTransitionRule&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("pt")</script>
-<link rel="stylesheet" href="assets/style.css?v=2026-11-10a">
+<link rel="stylesheet" href="assets/style.css?v=2026-11-27a">
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
@@ -79,15 +79,24 @@
     <div class="form-card">
       <h2>Request a Tutor</h2>
       <p class="form-intro">A coordinator from our team will email you to set up your first session.</p>
-      <form class="js-form" data-form="tutoring" data-subject="Tutoring request" novalidate>
+      <form class="js-form" data-form="tutoring" data-subject="Tutoring request" method="post" action="/api/forms" novalidate>
+        <input type="hidden" name="_form" value="tutoring">
         <div class="fgrid">
           <div class="field">
             <label for="s-name">Student Name</label>
             <input id="s-name" name="Student name" type="text" autocomplete="name" placeholder="Full name" required>
           </div>
+          <fieldset class="field field--choice">
+            <legend>How Old Is the Student?</legend>
+            <div class="choice-row">
+              <label><input type="radio" name="Age" value="13 or older" data-age="over13" required> 13 or older</label>
+              <label><input type="radio" name="Age" value="Under 13" data-age="under13"> Under 13</label>
+            </div>
+          </fieldset>
           <div class="field">
-            <label for="s-email">Email</label>
-            <input id="s-email" name="Email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
+            <label for="s-email" data-under13="Parent or Guardian&rsquo;s Email">Email</label>
+            <input id="s-email" name="Email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" data-under13="parent@example.com" required aria-describedby="s-email-note">
+            <p class="form-note" id="s-email-note" data-under13="We&rsquo;ll email your parent or guardian before any tutoring starts.">If the student is under 13, use a parent&rsquo;s or guardian&rsquo;s email instead.</p>
           </div>
           <div class="field">
             <label for="s-grade">Grade Level</label>
@@ -118,9 +127,8 @@
           <textarea id="s-goals" name="Goals" placeholder="A class, an exam, a project, a curiosity&hellip;" required></textarea>
         </div>
         <div class="field field--check">
-          <input id="s-permission" name="Permission" type="checkbox" value="Yes: 18 or older, or a parent or guardian has given permission" required>
-          <label for="s-permission">I am 18 or older, or my parent or guardian knows I&rsquo;m signing up and has given permission.</label>
-          <p class="form-note">If you&rsquo;re under 13, please have a parent or guardian fill in this form.</p>
+          <input id="s-permission" name="Permission" type="checkbox" value="Yes: 18 or older, or a parent or guardian has given permission" data-under13="Yes: a parent or guardian is filling this in, or has given permission" required>
+          <label for="s-permission" data-under13="I am the student&rsquo;s parent or guardian, or I&rsquo;m filling this in with their permission.">I am 18 or older, or my parent or guardian knows I&rsquo;m signing up and has given permission.</label>
         </div>
         <div class="form-actions">
           <button class="btn btn--primary" type="submit">Request a Tutor</button>
@@ -248,10 +256,12 @@
     });
   }
 
-  /* -- forms: saved for the admins, or emailed; status shown inline ----- */
-  /* Where the site runs with its database (Cloudflare), a form is saved there, only the admins can
-     read it on /admin, and the email through FormSubmit is just a short notice. Without a database
-     (GitHub Pages, or before one is connected) the whole form is emailed, as before. */
+  /* -- forms: saved for the admins; status shown inline ----------------- */
+  /* A form is saved in the website's database, where only the admins can read it on /admin. The
+     email sent to the YME inbox through FormSubmit is only a notice that something is waiting: it
+     never holds what was typed. If saving fails, nothing is sent anywhere and the form asks the
+     visitor to email us instead. Without this script the browser posts the form to the same address
+     (method="post", so nothing typed ends up in a web address). */
   function post(url, body) {
     return fetch(url, {
       method: "POST",
@@ -266,6 +276,25 @@
     var h = Array.prototype.map.call(b, function (x) { return (x + 256).toString(16).slice(1); }).join("");
     return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
   }
+
+  /* -- under 13: the email asked for is a parent's or guardian's -------- */
+  /* A form with an age question ([data-age] radios) swaps the wording of anything marked
+     data-under13: the email's label and hint, and the permission box's words and value. */
+  document.querySelectorAll("form").forEach(function (form) {
+    var radios = form.querySelectorAll("input[data-age]");
+    if (!radios.length) return;
+    var swaps = form.querySelectorAll("[data-under13]");
+    var read = function (el) { return el.tagName === "INPUT" ? (el.type === "checkbox" ? el.value : el.placeholder) : el.textContent; };
+    var write = function (el, v) { if (el.tagName !== "INPUT") el.textContent = v; else if (el.type === "checkbox") el.value = v; else el.placeholder = v; };
+    swaps.forEach(function (el) { el.setAttribute("data-over13", read(el)); });
+    var update = function () {
+      var young = Boolean(form.querySelector('input[data-age="under13"]:checked'));
+      swaps.forEach(function (el) { write(el, el.getAttribute(young ? "data-under13" : "data-over13")); });
+    };
+    radios.forEach(function (r) { r.addEventListener("change", update); });
+    update();
+  });
+
   document.querySelectorAll("form.js-form").forEach(function (f) {
     var btn = f.querySelector('button[type="submit"]');
     var err = f.querySelector(".form-err");
@@ -282,18 +311,16 @@
       if (err) err.classList.remove("show");
 
       var fields = {};
-      new FormData(f).forEach(function (v, k) { fields[k] = v; });
+      new FormData(f).forEach(function (v, k) { if (k.charAt(0) !== "_") fields[k] = v; });
       var kind = f.dataset.subject || "Form submission";
       f.dataset.sid = f.dataset.sid || newId(); /* the same id on a retry, so it is saved once */
 
-      var saved = f.dataset.form ? post("api/forms", { id: f.dataset.sid, form: f.dataset.form, fields: fields }) : Promise.resolve(false);
-      saved.then(function (ok) {
-        var mail = ok
-          ? { _subject: "YME website: " + kind, Notice: "A new " + kind.toLowerCase() + " is waiting on the admin page.", Open: location.origin + "/admin" }
-          : Object.assign({ _subject: "YME website: " + kind, _template: "table" }, fields);
-        return post("https://formsubmit.co/ajax/youngmedicalengineers@gmail.com", mail).then(function (sent) { return ok || sent; });
-      }).then(function (delivered) {
-        if (!delivered) throw new Error("send failed");
+      post("api/forms", { id: f.dataset.sid, form: f.dataset.form, fields: fields }).then(function (saved) {
+        if (!saved) throw new Error("not saved");
+        /* the notice holds no answers; if it fails, the form is still safely saved */
+        post("https://formsubmit.co/ajax/youngmedicalengineers@gmail.com", {
+          _subject: "YME website: " + kind, Notice: "A new " + kind.toLowerCase() + " is waiting on the admin page.", Open: location.origin + "/admin"
+        });
         var wrap = f.closest(".form-card") || f.parentElement;
         wrap.classList.add("sent");
         var done = wrap.querySelector(".form-done");

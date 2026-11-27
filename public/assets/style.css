@@ -359,6 +359,10 @@ main > .section--tint:last-child{ border-bottom:0; }
 .note{ font-size:.95rem; color:var(--muted); max-width:62ch; }
 .prose--wide{ max-width:78ch; margin-inline:auto; }
 .prose--wide p{ max-width:78ch; font-size:1.05rem; line-height:1.62; }
+/* a bulleted list inside policy text, e.g. the services named in the privacy policy */
+.prose ul{ display:grid; gap:.5rem; padding-left:1.25rem; list-style:disc; color:var(--muted); max-width:78ch; }
+.prose--wide ul{ font-size:1.05rem; line-height:1.62; }
+.prose li::marker{ color:var(--border-strong); }
 .prose--center{ text-align:center; }
 .heading--center{ text-align:center; }
 
@@ -763,7 +767,8 @@ main > .section--tint:last-child{ border-bottom:0; }
 .builder__steps code{ padding:.1em .35em; font:.9em ui-monospace, "SF Mono", Menlo, Consolas, monospace; background:var(--tint); }
 
 /* ---- session manager (/admin, signed-in admins only) ---------------------------- */
-.admin-who{ margin:0 0 0 auto; font-size:.9rem; color:var(--muted); }
+.admin-who{ margin:0 0 0 auto; font-size:.9rem; color:rgba(255,255,255,.78); } /* sits on the dark header */
+.admin-who strong{ color:#fff; }
 .admin-list{ list-style:none; display:grid; background:var(--surface); border:1px solid var(--border); }
 .admin-item{ border-top:1px solid var(--border); transition:background var(--t-fast); }
 .admin-item:first-child{ border-top:0; }
@@ -832,7 +837,7 @@ label.admin-item__pick{ cursor:pointer; }
 form{ display:grid; gap:1.25rem; }
 .fgrid{ display:grid; gap:1.25rem; }
 @media (min-width: 600px){ .fgrid{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
-.field{ display:grid; gap:.4rem; }
+.field{ display:grid; gap:.4rem; align-content:start; }
 .field label{ font-weight:600; font-size:.95rem; color:var(--ink); }
 .field input,.field select,.field textarea{
   width:100%; min-height:48px; padding:.75rem .95rem;
@@ -856,6 +861,12 @@ form{ display:grid; gap:1.25rem; }
 .field.field--check input{ width:1.2rem; height:1.2rem; min-height:0; margin:.15rem 0 0; padding:0; border:0; accent-color:var(--primary); cursor:pointer; }
 .field--check label{ font-weight:500; line-height:1.45; cursor:pointer; }
 .field--check .form-note{ grid-column:2; }
+/* a question answered with radio buttons (the student's age): looks like the other fields */
+.field--choice{ min-width:0; margin:0; padding:0; border:0; }
+.field--choice legend{ padding:0; margin-bottom:.4rem; font-weight:600; font-size:.95rem; color:var(--ink); }
+.choice-row{ display:flex; flex-wrap:wrap; gap:.5rem 1.5rem; min-height:48px; align-items:center; }
+.choice-row label{ display:inline-flex; align-items:center; gap:.5rem; font-weight:500; cursor:pointer; }
+.field .choice-row input{ width:1.2rem; height:1.2rem; min-height:0; margin:0; padding:0; border:0; accent-color:var(--primary); cursor:pointer; }
 .form-actions{ display:flex; flex-wrap:wrap; align-items:center; gap:1rem; }
 .form-note{ font-size:.9rem; color:var(--muted); }
 /* admin: upload a picture for an Articles entry, with a small preview of what the field holds */

@@ -15,8 +15,8 @@ function memoryStore() {
     rows,
     async session(id) { return sessions[id] || null; },
     async addSignup(s) {
-      const key = (s.session || 'notify') + '|' + s.email.toLowerCase();
-      if (rows.has(s.id) || [...rows.values()].some(r => (r.session || 'notify') + '|' + r.email.toLowerCase() === key)) return 'exists';
+      const key = (s.session || 'notify') + '|' + s.email.toLowerCase() + '|' + s.name.toLowerCase();
+      if (rows.has(s.id) || [...rows.values()].some(r => (r.session || 'notify') + '|' + r.email.toLowerCase() + '|' + r.name.toLowerCase() === key)) return 'exists';
       rows.set(s.id, s);
       return 'added';
     },
@@ -35,7 +35,7 @@ function request(method, { body, auth = null, origin = SITE, type = 'application
   if (type) headers.set('content-type', type);
   return new Request(`${SITE}/api/signups`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
 }
-const signup = (extra = {}) => ({ id: randomUUID(), session: OPEN, name: '  Ada   Lovelace ', email: 'ada@example.com', grade: '10th', note: '', ...extra });
+const signup = (extra = {}) => ({ id: randomUUID(), session: OPEN, name: '  Ada   Lovelace ', email: 'ada@example.com', grade: '10th', note: '', under13: false, permission: true, ...extra });
 
 test('a visitor signs up for a session; repeats are not saved twice', async () => {
   const { store, handler } = setup();
@@ -56,6 +56,11 @@ test('a visitor signs up for a session; repeats are not saved twice', async () =
   assert.equal(store.rows.get(notify.id).sessionTitle, '');
   assert.equal(store.rows.get(notify.id).note, 'Line one\n\nLine two');
   assert.equal(store.rows.size, 2, 'the "tell me" list is separate from each session');
+  assert.equal(store.rows.get(first.id).permission, true, 'the permission box is kept for a session sign-up');
+  const sibling = signup({ name: 'Grace Lovelace', under13: true });
+  assert.equal((await handler(request('POST', { body: sibling }))).status, 200);
+  assert.equal(store.rows.get(sibling.id).under13, true, 'a child under 13: the email is a parent\'s');
+  assert.equal(store.rows.size, 3, 'a parent can sign up two children with one email');
 });
 
 test('sign-ups must come from the website, as JSON, for an open session', async () => {
@@ -73,7 +78,8 @@ test('invalid sign-ups are refused; the hidden bot box is ignored quietly', asyn
   const { store, handler } = setup();
   const bad = [
     { id: 'nope' }, { session: 'nope' }, { name: '  ' }, { name: 'x'.repeat(101) }, { email: 'not-an-email' }, { email: 'a@b' },
-    { email: `${'x'.repeat(250)}@example.com` }, { grade: '13th' }, { grade: 7 }, { note: 'x'.repeat(501) }, { name: 'a\0b' }
+    { email: `${'x'.repeat(250)}@example.com` }, { grade: '13th' }, { grade: 7 }, { note: 'x'.repeat(501) }, { name: 'a\0b' },
+    { under13: undefined }, { under13: 'yes' }, { permission: false }, { permission: undefined }
   ];
   for (const change of bad) assert.equal((await handler(request('POST', { body: signup(change) }))).status, 400, JSON.stringify(change).slice(0, 60));
   const bot = await handler(request('POST', { body: signup({ _honey: 'http://spam.example' }) }));

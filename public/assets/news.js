@@ -22,18 +22,19 @@
     return d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear();
   }
 
+  var SITE_PICTURE = /^(api\/images\/[a-f\d-]{36}|assets\/(?!.*\.\.)[\w\-.\/]+\.(jpe?g|png|webp|gif))$/i;
   function card(item) {
     var li = document.createElement("li");
     li.className = "newsitem";
 
-    /* optional: an image the org has the right to use, or the source's own
-       og:image. Cards without one simply run as text. */
-    if (item.image) {
+    /* optional: a picture stored on this site that YME has the right to use (never one loaded from
+       another site). Cards without one simply run as text. */
+    if (item.image && SITE_PICTURE.test(item.image)) {
       var fig = document.createElement("figure");
       fig.className = "newsitem__media";
       var im = document.createElement("img");
       im.src = item.image;
-      im.alt = "";
+      im.alt = item.alt || "";
       im.loading = "lazy";
       im.decoding = "async";
       fig.appendChild(im);

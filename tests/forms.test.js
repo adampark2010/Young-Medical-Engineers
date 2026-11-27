@@ -30,7 +30,7 @@ function request(method, { body, auth = null, origin = SITE, type = 'application
 const tutoring = (fields = {}, extra = {}) => ({
   id: randomUUID(), form: 'tutoring', ...extra,
   fields: {
-    'Student name': '  Ada   Lovelace ', Email: 'ada@example.com', 'Grade level': 'High School', Subject: 'Biology',
+    'Student name': '  Ada   Lovelace ', Age: '13 or older', Email: 'ada@example.com', 'Grade level': 'High School', Subject: 'Biology',
     Goals: 'AP Bio\r\n\r\n\r\nand labs', Permission: 'Yes: 18 or older, or a parent or guardian has given permission', ...fields
   }
 });
@@ -43,9 +43,11 @@ test('a tutoring request is saved in the form order, tidied, and only once', asy
   assert.equal(store.rows.size, 1);
   const saved = store.rows.get(body.id);
   assert.equal(saved.form, 'tutoring');
-  assert.deepEqual(saved.fields.map(([name]) => name), ['Student name', 'Email', 'Grade level', 'Subject', 'Goals', 'Permission']);
+  assert.deepEqual(saved.fields.map(([name]) => name), ['Student name', 'Age', 'Email', 'Grade level', 'Subject', 'Goals', 'Permission']);
   assert.deepEqual(saved.fields[0], ['Student name', 'Ada Lovelace']);
-  assert.deepEqual(saved.fields[4], ['Goals', 'AP Bio\n\nand labs']);
+  assert.deepEqual(saved.fields[5], ['Goals', 'AP Bio\n\nand labs']);
+  const child = validForm(tutoring({ Age: 'Under 13', Email: 'parent@example.com' }));
+  assert.deepEqual(child.fields[2], ['Parent or guardian email', 'parent@example.com'], 'under 13: the email is kept as a parent\'s');
 });
 
 test('volunteer applications and messages are accepted too', () => {
@@ -59,6 +61,8 @@ test('incomplete or unknown forms are refused; the hidden bot box is ignored qui
   const { store, handler } = setup();
   assert.equal((await handler(request('POST', { body: tutoring({ Email: 'not-an-email' }) }))).status, 400);
   assert.equal((await handler(request('POST', { body: tutoring({ Permission: '' }) }))).status, 400, 'the permission box is required');
+  assert.equal((await handler(request('POST', { body: tutoring({ Age: '' }) }))).status, 400, 'the age question is required');
+  assert.equal((await handler(request('POST', { body: tutoring({ Age: '12' }) }))).status, 400, 'only the two age answers');
   assert.equal((await handler(request('POST', { body: tutoring({ Goals: 'x'.repeat(2001) }) }))).status, 400);
   assert.equal((await handler(request('POST', { body: { ...tutoring(), form: 'toString' } }))).status, 400);
   assert.equal((await handler(request('POST', { body: { ...tutoring(), id: 'nope' } }))).status, 400);
@@ -104,4 +108,21 @@ test('form setup problems give clear messages', async () => {
   } finally { console.error = realError; }
   assert.ok(!logged.join(' ').includes('9s432o44HuMsecret'), 'the value is never logged');
   assert.equal((await setup().handler(new Request(`${SITE}/api/forms`, { method: 'PUT' }))).status, 405);
+});
+
+test('without the page script, a form posts its answers in the body and lands on a result page', async () => {
+  const { store, handler } = setup();
+  const send = (fields, origin = SITE) => handler(new Request(`${SITE}/api/forms`, {
+    method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', origin }, body: new URLSearchParams(fields)
+  }));
+  const ok = await send({ _form: 'contact', Name: 'Kim', Email: 'k@example.org', Topic: 'A talk', Message: 'Hello' });
+  assert.equal(ok.status, 303);
+  assert.equal(ok.headers.get('location'), '/form-sent.html');
+  assert.equal(store.rows.size, 1);
+  const bad = await send({ _form: 'contact', Name: 'Kim', Email: 'nope', Topic: 'A talk', Message: 'Hello' });
+  assert.equal(bad.headers.get('location'), '/form-not-sent.html');
+  assert.equal((await send({ _form: 'contact', Name: 'Kim' }, 'https://evil.example')).status, 403);
+  const bot = await send({ _form: 'contact', _honey: 'spam', Name: 'Kim', Email: 'k@example.org', Topic: 'x', Message: 'y' });
+  assert.equal(bot.headers.get('location'), '/form-sent.html');
+  assert.equal(store.rows.size, 1, 'nothing saved for the bot');
 });

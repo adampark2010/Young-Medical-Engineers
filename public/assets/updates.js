@@ -31,7 +31,7 @@
   function post(u) {
     var li = el("li", "newsitem");
     if (/^[a-z0-9-]+$/.test(u.id || "")) li.id = u.id;
-    if (u.image && safeHref(u.image)) {
+    if (u.image && /^(api\/images\/[a-f\d-]{36}|assets\/(?!.*\.\.)[\w\-.\/]+\.(jpe?g|png|webp|gif))$/i.test(u.image)) { /* only pictures stored on this site */
       var fig = el("figure", "newsitem__media");
       var img = el("img");
       img.src = u.image;
