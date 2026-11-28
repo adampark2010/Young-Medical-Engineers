@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { createPostsHandler, validPost } from '../lib/posts.js';
+import { createPostsHandler, postProblem, validPost } from '../lib/posts.js';
 
 const SITE = 'https://www.medengineers.org';
 const env = { DATABASE_URL: 'test', ADMIN_LOGINS: 'derrick:pass-one', DELETE_PASSWORD: 'delete-me' };
@@ -85,4 +85,16 @@ test('post problems give clear messages', async () => {
   assert.match((await (await handler(request('POST', { body: update({ body: '' }) }))).json()).error, /some text/);
   assert.equal((await handler(request('GET', { auth: null, origin: null, query: '?page=other' }))).status, 400);
   assert.match((await (await setup({ DATABASE_URL: '' }).handler(request('GET', { query: '?page=news' }))).json()).error, /DATABASE_URL/);
+});
+
+test('a refused entry says exactly what to fix', async () => {
+  const { handler } = setup();
+  const said = async body => (await (await handler(request('POST', { body }))).json()).error;
+  assert.match(await said(article({ image: 'https://www.nih.gov/x.png', alt: 'x' })), /must be uploaded/);
+  assert.match(await said(article({ image: 'api/images/0b5e8f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b' })), /What the Picture Shows/);
+  assert.match(await said(update({ image: 'assets/updates/visit.jpg' })), /What the Photo Shows/);
+  assert.match(await said(article({ source: '' })), /source/);
+  assert.match(await said(article({ url: 'http://x.example' })), /https:\/\//);
+  assert.match(await said(article({ date: '' })), /date/);
+  assert.match(postProblem(update({ title: '' })), /title/);
 });

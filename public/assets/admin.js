@@ -436,7 +436,7 @@
     function edit(post) {
       form.reset();
       o.fill(post);
-      previews.forEach(function (show) { show(); });
+      previews.forEach(function (show) { show(true); });
       mode(post);
       note.textContent = "";
       form.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -545,19 +545,28 @@
       return new Promise(function (done) { canvas.toBlob(function (b) { done(b || file); }, "image/jpeg", 0.85); });
     });
   }
-  function uploader(id) {
-    var field = $(id), input = $(id + "-file"), status = $(id + "-file-status"), preview = $(id + "-preview");
+  function uploader(id, altId) {
+    var field = $(id), input = $(id + "-file"), status = $(id + "-file-status"), preview = $(id + "-preview"), alt = $(altId);
     var button = input.parentNode;
-    function show() {
+    /* filled: the form was just opened on a saved entry. One copied in from the old file may still
+       link to a picture on another site, which can't be used any more, so it is taken out. */
+    function show(filled) {
       var v = field.value.trim();
       var ours = /^api\/images\/[a-f\d-]{36}$/i.test(v) || /^assets\/[\w\-.\/]+\.(jpe?g|png|webp|gif)$/i.test(v);
+      if (v && !ours && filled === true) {
+        field.value = ""; v = "";
+        status.textContent = "This entry's old picture was a link to another site, so it has been taken out. Upload your own, or save it without one.";
+      } else if (v && !ours) {
+        status.textContent = "Pictures from other sites can't be used. Please use the Upload button.";
+      } else if (filled === true) status.textContent = "";
+      alt.required = Boolean(v); /* every picture needs its description */
       preview.hidden = !ours;
       if (ours) preview.src = "/" + v;
       else preview.removeAttribute("src");
     }
     preview.addEventListener("error", function () { preview.hidden = true; });
     field.addEventListener("input", show);
-    field.form.addEventListener("reset", function () { setTimeout(function () { show(); status.textContent = ""; }, 0); });
+    field.form.addEventListener("reset", function () { status.textContent = ""; setTimeout(show, 0); }); /* the fields empty just after this event */
     input.addEventListener("change", function () {
       var file = input.files && input.files[0];
       input.value = "";
@@ -585,7 +594,7 @@
     });
     return show;
   }
-  var previews = [uploader("n-image"), uploader("u-image")];
+  var previews = [uploader("n-image", "n-alt"), uploader("u-image", "u-alt")];
 
   var news = postEditor({
     prefix: "n", kinds: ["article", "podcast"], noun: ["entry", "entries"], count: "t-news-count",
